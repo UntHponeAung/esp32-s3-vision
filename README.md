@@ -4,6 +4,25 @@ I wanted to put a cup down in front of a camera and have the screen tell me more
 
 The ESP32-S3 takes the picture, runs the object and face detectors, and writes the result to a 0.91-inch OLED. In one emulator test, the two result lines read `cup` and `orange center 29%`. That 29% is how much of the image the cup’s bounding box covered. The colour comes from sampling pixels inside that box. The laptop is optional once the board has power.
 
+## How a cup gets on screen
+
+Slide a cup into view while the screen is off. A change in a thumbnail can wake the display. If the cup is still in view for the next full scan, the board can name it and show its colour and position.
+
+```mermaid
+flowchart TD
+    accTitle: How a cup gets on screen
+    accDescr: The awake camera checks for motion and scans full frames on separate schedules. Stillness pauses recognition until movement wakes the display. Results go to the OLED and optionally to a USB viewer.
+    awake["Camera awake"] -->|At startup and about every 3 s| frame["Capture a fresh<br/>640 × 480 picture"]
+    frame --> infer["Find objects, select a subject<br/>and check for faces"]
+    infer --> oled["Show the result on the OLED"]
+    infer -.->|Preview requested| usb["Send the picture and caption<br/>to the USB viewer"]
+    awake -->|Between scans| watch["Compare small images<br/>for motion"]
+    watch -->|Still for 15 s| standby["Turn off the OLED and pause full scans<br/>while watching for movement"]
+    standby -->|Scene changes| awake
+```
+
+Recognition runs on the ESP32-S3. A confident object can appear on the OLED while the face check is still running. [Follow one frame through the firmware](docs/HOW_IT_WORKS.md)
+
 ## What runs at the edge?
 
 The useful part of AIoT here is deciding **when a picture is worth processing**. A small change in the scene can wake the display. Giving that change a name takes more memory and a full model run.
