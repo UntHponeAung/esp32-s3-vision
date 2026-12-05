@@ -1,0 +1,37 @@
+# N16R8 board with DIO flash and 8 MB octal PSRAM.
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+
+# Run inference at 240 MHz with the S3 data cache configured for large buffers.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=12
+
+# Reserve one factory app partition for the firmware and all embedded weights.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# The camera uses I2C controller 0. The OLED uses controller 1.
+CONFIG_SCCB_HARDWARE_I2C_DRIVER_NEW=y
+CONFIG_SCCB_HARDWARE_I2C_PORT0=y
+CONFIG_OV3660_SUPPORT=y
+
+# Decode JPEGs in software so motion checks can use scaled RGB output.
+# CONFIG_JD_USE_ROM is not set
+CONFIG_JD_FORMAT_RGB888=y
+CONFIG_JD_USE_SCALE=y
+
+# Let the app change the CPU frequency between vision work and idle time.
+CONFIG_PM_ENABLE=y
+
+# Logs and the browser preview share UART. The secondary USB console stays off.
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# CONFIG_USJ_ENABLE_USB_SERIAL_JTAG is not set
